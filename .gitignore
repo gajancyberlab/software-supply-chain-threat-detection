@@ -30,3 +30,6 @@ desktop.ini
 index_old.html
 osv_backup_checker.py
 risk_scorer backup.py
+
+# Empty placeholder file
+main.py
