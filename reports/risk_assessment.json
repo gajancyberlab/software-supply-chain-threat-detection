@@ -1,0 +1,19 @@
+{
+    "project": "Software Supply Chain Threat Detection",
+    "assessment_time": "2026-12-01T08:03:15.160284+00:00",
+    "scoring_method": "Custom normalized weighted severity average",
+    "assessment": {
+        "total_vulnerabilities": 0,
+        "severity_breakdown": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 0,
+            "LOW": 0,
+            "UNKNOWN": 0
+        },
+        "risk_score": 0,
+        "risk_level": "NO FINDINGS"
+    },
+    "package_analysis": [],
+    "remediation_recommendations": []
+}

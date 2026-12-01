@@ -1,0 +1,16 @@
+{
+    "generated_at": "2026-12-01T08:03:17.235976+00:00",
+    "project": "Software Supply Chain Threat Detection Platform",
+    "total_packages": 0,
+    "total_affected_vulnerabilities": 0,
+    "priority_summary": {
+        "CRITICAL": 0,
+        "URGENT": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0
+    },
+    "ranking_method": "Packages are ranked by priority category, then average weighted severity score, then vulnerability count.",
+    "score_method": "Average severity weight: CRITICAL=10, HIGH=7.5, MEDIUM=5, LOW=2.5, UNKNOWN=1.",
+    "packages": []
+}

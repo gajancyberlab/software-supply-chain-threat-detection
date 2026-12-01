@@ -1,0 +1,31 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-12-01T08:03:09.778644+00:00",
+        "tools": [
+            {
+                "vendor": "Custom",
+                "name": "Software Supply Chain Threat Detection Platform"
+            }
+        ]
+    },
+    "components": [
+        {
+            "type": "library",
+            "name": "Flask",
+            "version": "3.1.3"
+        },
+        {
+            "type": "library",
+            "name": "packaging",
+            "version": "26.3"
+        },
+        {
+            "type": "library",
+            "name": "cvss",
+            "version": "3.6"
+        }
+    ]
+}

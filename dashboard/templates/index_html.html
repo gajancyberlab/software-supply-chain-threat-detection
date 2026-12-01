@@ -1,0 +1,824 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Matrix | Supply Chain SOC</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #050807;
+    --panel: #0b1210;
+    --panel2: #101a16;
+    --green: #00ff88;
+    --green2: #00bd68;
+    --red: #ff4655;
+    --amber: #ffbd45;
+    --text: #e4f5eb;
+    --muted: #82988b;
+    --border: #19372a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+button, input, select { font: inherit; }
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 235px;
+    background: #080e0b;
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    z-index: 5;
+}
+
+.brand {
+    color: var(--green);
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.brand-sub {
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 38px;
+}
+
+.nav-label {
+    color: #557465;
+    font-size: 10px;
+    margin: 22px 10px 10px;
+    letter-spacing: 2px;
+}
+
+.nav a {
+    display: block;
+    color: #a7c2b3;
+    text-decoration: none;
+    padding: 12px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+.nav a:hover {
+    background: #10251a;
+    color: var(--green);
+    border-left: 3px solid var(--green);
+}
+
+.main {
+    margin-left: 235px;
+    padding: 25px;
+    max-width: 1800px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+h1 {
+    font-size: 23px;
+    margin: 8px 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.clock {
+    color: var(--green);
+    font-size: 17px;
+}
+
+.status {
+    color: var(--green);
+    border: 1px solid var(--green2);
+    padding: 8px 12px;
+    font-size: 10px;
+    border-radius: 4px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #0c2016, #080e0b);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    padding: 24px;
+    margin: 24px 0;
+    border-radius: 8px;
+}
+
+.hero h2 {
+    color: var(--green);
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.metric {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 13px 0 7px;
+    color: var(--green);
+}
+
+.metric.red { color: var(--red); }
+.metric.amber { color: var(--amber); }
+
+.metric-note {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.section {
+    margin: 28px 0;
+    scroll-margin-top: 20px;
+}
+
+.section-title {
+    font-size: 14px;
+    color: var(--green);
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.chart-wrap {
+    height: 270px;
+    position: relative;
+    margin-top: 15px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    min-width: 580px;
+}
+
+th {
+    color: var(--green);
+    background: #102019;
+    text-align: left;
+    padding: 13px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #182a21;
+    color: #c6dacf;
+}
+
+tr:hover td { background: #0e1c15; }
+
+.pill {
+    display: inline-block;
+    border: 1px solid var(--green2);
+    color: var(--green);
+    padding: 4px 7px;
+    border-radius: 3px;
+    font-size: 9px;
+}
+
+.pill.red {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.pill.amber {
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+input, select {
+    background: #07100b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+input { min-width: 220px; }
+
+.btn {
+    display: inline-block;
+    background: #0b2417;
+    border: 1px solid var(--green2);
+    color: var(--green);
+    padding: 10px 13px;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+.btn:hover { background: #123b25; }
+
+.downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+    font-size: 11px;
+}
+
+.progress {
+    height: 7px;
+    background: #17251d;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: var(--green);
+}
+
+.footer {
+    text-align: center;
+    color: #587565;
+    font-size: 10px;
+    padding: 30px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+}
+
+@media(max-width: 1050px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        padding: 15px;
+    }
+    .brand-sub { margin-bottom: 12px; }
+    .nav { display: flex; flex-wrap: wrap; }
+    .nav-label { display: none; }
+    .nav a { padding: 9px; }
+    .main { margin-left: 0; padding: 15px; }
+    .two-col { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metric { font-size: 22px; }
+}
+
+@media(max-width: 390px) {
+    .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">CYBER MATRIX</div>
+    <div class="brand-sub">SUPPLY CHAIN SECURITY PLATFORM</div>
+
+    <div class="nav-label">OPERATIONS</div>
+    <nav class="nav">
+        <a href="#overview">01 / Overview</a>
+        <a href="#threats">02 / Threat Analytics</a>
+        <a href="#sbom">03 / SBOM Explorer</a>
+        <a href="#compatibility">04 / Compatibility</a>
+        <a href="#risk">05 / Risk Analytics</a>
+        <a href="#remediation">06 / Remediation</a>
+        <a href="#exports">07 / Export Center</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <div class="eyebrow">SECURITY OPERATIONS CENTER / SOC</div>
+        <h1>Supply Chain Threat Intelligence</h1>
+        <div class="subtitle">Software dependency security monitoring and risk assessment</div>
+    </div>
+    <div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="status">SYSTEM ONLINE</div>
+    </div>
+</header>
+
+{% set assessment = report.assessment %}
+{% set severity = assessment.severity_breakdown %}
+{% set total = assessment.total_vulnerabilities %}
+{% set score = assessment.risk_score %}
+{% set packages = report.package_analysis %}
+{% set findings = report.remediation_recommendations %}
+{% set sbom_count = correlation.sbom_packages if correlation else 0 %}
+{% set priority_packages = priority_report.packages if priority_report else [] %}
+{% set compatibility_packages = compatibility_report.packages if compatibility_report else [] %}
+{% set compatibility_summary = compatibility_report.declared_dependency_summary if compatibility_report else {} %}
+
+<section class="hero" id="overview">
+    <div class="eyebrow">MISSION CONTROL / SECURITY OVERVIEW</div>
+    <h2>
+        {% if total == 0 %}
+            NO ACTIVE VULNERABILITIES DETECTED
+        {% else %}
+            SECURITY FINDINGS REQUIRE ATTENTION
+        {% endif %}
+    </h2>
+    <p>
+        Project: {{ report.project }}<br>
+        Assessment time: {{ report.assessment_time }}<br>
+        Scoring method: {{ report.scoring_method }}
+    </p>
+</section>
+
+<div class="grid">
+    <div class="card">
+        <div class="metric-label">Total vulnerabilities</div>
+        <div class="metric {% if total > 0 %}red{% endif %}">{{ total }}</div>
+        <div class="metric-note">Detected by security assessment</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Overall risk score</div>
+        <div class="metric {% if score >= 70 %}red{% elif score >= 40 %}amber{% endif %}">{{ score }}/100</div>
+        <div class="metric-note">{{ assessment.risk_level }}</div>
+        <div class="progress"><span style="width:{{ score }}%"></span></div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">SBOM components</div>
+        <div class="metric">{{ sbom_count }}</div>
+        <div class="metric-note">Tracked software dependencies</div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Compatible dependencies</div>
+        <div class="metric">{{ compatibility_summary.get('COMPATIBLE', 0) }}/{{ compatibility_packages|length }}</div>
+        <div class="metric-note">Direct requirement constraints</div>
+    </div>
+</div>
+
+<section class="section" id="threats">
+    <div class="section-title">01 / THREAT ANALYTICS</div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="metric-label">Critical</div>
+            <div class="metric red">{{ severity.CRITICAL }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">High</div>
+            <div class="metric red">{{ severity.HIGH }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Medium</div>
+            <div class="metric amber">{{ severity.MEDIUM }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Low / Unknown</div>
+            <div class="metric">{{ severity.LOW + severity.UNKNOWN }}</div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="card">
+            <div class="metric-label">Vulnerability severity distribution</div>
+            <div class="chart-wrap"><canvas id="severityChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Top package risk scores</div>
+            <div class="chart-wrap"><canvas id="packageChart"></canvas></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="sbom">
+    <div class="section-title">02 / SBOM EXPLORER & VULNERABILITY CORRELATION</div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="metric-label">SBOM packages</div>
+            <div class="metric">{{ sbom_count }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Total findings</div>
+            <div class="metric">{{ correlation.total_vulnerability_findings if correlation else 0 }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Matched findings</div>
+            <div class="metric">{{ correlation.matched_findings if correlation else 0 }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Affected packages</div>
+            <div class="metric">{{ correlation.affected_packages|length if correlation else 0 }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Correlated vulnerability register</div>
+        {% if correlation and correlation.correlated_vulnerabilities %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Package</th><th>Vulnerability ID</th>
+                    <th>Severity</th><th>Installed version</th>
+                    <th>CVSS</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                {% for item in correlation.correlated_vulnerabilities %}
+                <tr>
+                    <td>{{ item.package }}</td>
+                    <td>{{ item.vulnerability_id }}</td>
+                    <td>{{ item.severity }}</td>
+                    <td>{{ item.installed_version }}</td>
+                    <td>{{ item.cvss_score }}</td>
+                    <td>{{ item.affected_status }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">No correlated vulnerabilities found.</div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section" id="compatibility">
+    <div class="section-title">03 / DEPENDENCY COMPATIBILITY MONITOR</div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="metric-label">Compatible</div>
+            <div class="metric">{{ compatibility_summary.get('COMPATIBLE', 0) }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Conflicts</div>
+            <div class="metric red">{{ compatibility_summary.get('CONFLICT', 0) }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Not verifiable</div>
+            <div class="metric amber">{{ compatibility_summary.get('NOT_VERIFIABLE', 0) }}</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Analysed</div>
+            <div class="metric">{{ compatibility_report.total_packages_analysed if compatibility_report else 0 }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Declared dependency validation</div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Package</th><th>Version</th><th>Status</th>
+                    <th>Requirement conflict</th><th>Reason</th>
+                </tr></thead>
+                <tbody>
+                {% for item in compatibility_packages %}
+                <tr>
+                    <td>{{ item.package }}</td>
+                    <td>{{ item.declared_version }}</td>
+                    <td>
+                        <span class="pill {% if item.declared_version_compatibility.status == 'CONFLICT' %}red{% elif item.declared_version_compatibility.status == 'NOT_VERIFIABLE' %}amber{% endif %}">
+                            {{ item.declared_version_compatibility.status }}
+                        </span>
+                    </td>
+                    <td>{{ item.requirement_conflict }}</td>
+                    <td>{{ item.declared_version_compatibility.reason }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No compatibility data available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="subtitle">
+            Scope: Direct dependency version constraints only. Transitive dependency resolution,
+            package installation and runtime compatibility are not verified.
+        </p>
+        <a class="btn" href="/download-compatibility-report">DOWNLOAD COMPATIBILITY REPORT</a>
+    </div>
+</section>
+
+<section class="section" id="risk">
+    <div class="section-title">04 / PACKAGE RISK ANALYTICS</div>
+    <div class="card">
+        <div class="metric-label">Package risk register</div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Package</th><th>Risk score</th><th>Max severity</th>
+                    <th>Priority</th><th>Vulnerabilities</th>
+                </tr></thead>
+                <tbody>
+                {% for item in packages %}
+                <tr>
+                    <td>{{ item.package }}</td>
+                    <td>{{ item.risk_score }}</td>
+                    <td>{{ item.max_severity }}</td>
+                    <td>{{ item.priority }}</td>
+                    <td>{{ item.vulnerability_count }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No package risks identified.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="remediation">
+    <div class="section-title">05 / REMEDIATION INTELLIGENCE</div>
+
+    <div class="grid">
+        {% for key in ['CRITICAL', 'URGENT', 'HIGH', 'MEDIUM', 'LOW'] %}
+        <div class="card">
+            <div class="metric-label">{{ key }} priority</div>
+            <div class="metric {% if key in ['CRITICAL', 'URGENT'] %}red{% elif key == 'HIGH' %}amber{% endif %}">
+                {{ priority_report.priority_summary.get(key, 0) if priority_report else 0 }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="metric-label">Remediation priority ranking</div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Rank</th><th>Package</th><th>Risk score</th>
+                    <th>Average CVSS</th><th>Findings</th><th>Priority</th>
+                </tr></thead>
+                <tbody>
+                {% for item in priority_packages %}
+                <tr>
+                    <td>{{ item.remediation_rank }}</td>
+                    <td>{{ item.package }}</td>
+                    <td>{{ item.risk_score }}</td>
+                    <td>{{ item.average_cvss }}</td>
+                    <td>{{ item.total_vulnerabilities }}</td>
+                    <td>{{ item.priority }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty">No packages require remediation.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:15px">
+        <div class="metric-label">Remediation recommendations</div>
+        <div class="controls">
+            <input type="text" id="remediationSearch" placeholder="Search package or vulnerability...">
+            <select id="severityFilter">
+                <option value="">All severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+                <option value="UNKNOWN">Unknown</option>
+            </select>
+        </div>
+        <div class="table-wrap">
+            <table id="remediationTable">
+                <thead><tr>
+                    <th>Package</th><th>Installed version</th>
+                    <th>Vulnerability</th><th>Severity</th><th>Recommendation</th>
+                </tr></thead>
+                <tbody>
+                {% for item in findings %}
+                <tr>
+                    <td>{{ item.package }}</td>
+                    <td>{{ item.installed_version }}</td>
+                    <td>{{ item.vulnerability_id }}</td>
+                    <td>{{ item.severity }}</td>
+                    <td>{{ item.recommendation }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No remediation recommendations available.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="exports">
+    <div class="section-title">06 / EXPORT CENTER</div>
+    <div class="card">
+        <div class="metric-label">Download security reports</div>
+        <p class="subtitle">Export generated project security artifacts.</p>
+        <div class="downloads">
+            <a class="btn" href="/download-sbom">DOWNLOAD SBOM</a>
+            <a class="btn" href="/download-priority-report">DOWNLOAD PRIORITY REPORT</a>
+            <a class="btn" href="/download-compatibility-report">DOWNLOAD COMPATIBILITY REPORT</a>
+            <button class="btn" id="downloadJson">DOWNLOAD RISK ASSESSMENT JSON</button>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    CYBER MATRIX // SOFTWARE SUPPLY CHAIN THREAT DETECTION PLATFORM<br>
+    SECURITY MONITORING INTERFACE
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+const reportData = {{ report | tojson }};
+const severityData = reportData.assessment.severity_breakdown || {};
+
+function updateClock() {
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString();
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+Chart.defaults.color = "#a7c2b3";
+Chart.defaults.borderColor = "#19372a";
+Chart.defaults.font.family = "Consolas, monospace";
+
+const severityCanvas = document.getElementById("severityChart");
+
+new Chart(severityCanvas, {
+    type: "doughnut",
+    data: {
+        labels: ["Critical", "High", "Medium", "Low", "Unknown"],
+        datasets: [{
+            data: [
+                severityData.CRITICAL || 0,
+                severityData.HIGH || 0,
+                severityData.MEDIUM || 0,
+                severityData.LOW || 0,
+                severityData.UNKNOWN || 0
+            ],
+            backgroundColor: [
+                "#ff4655", "#ff8a45", "#ffbd45", "#00bd68", "#71877b"
+            ],
+            borderColor: "#0b1210",
+            borderWidth: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: "bottom" }
+        }
+    }
+});
+
+const packageData = reportData.package_analysis || [];
+
+new Chart(document.getElementById("packageChart"), {
+    type: "bar",
+    data: {
+        labels: packageData.slice(0, 10).map(item => item.package),
+        datasets: [{
+            label: "Risk score",
+            data: packageData.slice(0, 10).map(item => item.risk_score),
+            backgroundColor: "#00bd68",
+            borderColor: "#00ff88",
+            borderWidth: 1
+        }]
+    },
+    options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: { beginAtZero: true, max: 100 },
+            y: { grid: { display: false } }
+        },
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+function filterTable() {
+    const search = document.getElementById("remediationSearch")
+        .value.toLowerCase();
+    const severity = document.getElementById("severityFilter")
+        .value.toUpperCase();
+
+    document.querySelectorAll("#remediationTable tbody tr")
+        .forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const cells = row.cells;
+            const rowSeverity = cells.length > 3
+                ? cells[3].textContent.trim().toUpperCase()
+                : "";
+
+            row.style.display =
+                text.includes(search) &&
+                (!severity || rowSeverity === severity)
+                    ? ""
+                    : "none";
+        });
+}
+
+document.getElementById("remediationSearch")
+    .addEventListener("input", filterTable);
+
+document.getElementById("severityFilter")
+    .addEventListener("change", filterTable);
+
+document.getElementById("downloadJson")
+    .addEventListener("click", function() {
+        const blob = new Blob(
+            [JSON.stringify(reportData, null, 4)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "risk_assessment.json";
+        link.click();
+        URL.revokeObjectURL(url);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+    "project": "Software Supply Chain Threat Detection",
+    "module": "Dependency Compatibility Validation Engine",
+    "generated_at": "2026-12-01T08:03:18.467532+00:00",
+    "validation_scope": "Direct dependency version constraints only. Transitive dependency resolution, package installation and runtime compatibility are not verified.",
+    "requirements_file": "C:\\Users\\USER\\Software-Supply-Chain-Threat-Detection\\requirements.txt",
+    "total_packages_analysed": 3,
+    "invalid_requirement_lines": [],
+    "requirement_analysis": [
+        {
+            "package": "cvss",
+            "declaration_count": 1,
+            "declarations": [
+                {
+                    "line": 3,
+                    "requirement": "cvss==3.6"
+                }
+            ],
+            "conflict_detected": false,
+            "analysis": "Requirements are consistent."
+        },
+        {
+            "package": "flask",
+            "declaration_count": 1,
+            "declarations": [
+                {
+                    "line": 1,
+                    "requirement": "Flask==3.1.3"
+                }
+            ],
+            "conflict_detected": false,
+            "analysis": "Requirements are consistent."
+        },
+        {
+            "package": "packaging",
+            "declaration_count": 1,
+            "declarations": [
+                {
+                    "line": 2,
+                    "requirement": "packaging==26.3"
+                }
+            ],
+            "conflict_detected": false,
+            "analysis": "Requirements are consistent."
+        }
+    ],
+    "compatibility_summary": {
+        "COMPATIBLE": 3,
+        "CONFLICT": 0,
+        "NOT_VERIFIABLE": 0
+    },
+    "declared_dependency_summary": {
+        "COMPATIBLE": 3,
+        "CONFLICT": 0,
+        "NOT_VERIFIABLE": 0
+    },
+    "remediation_candidate_summary": {
+        "COMPATIBLE": 0,
+        "CONFLICT": 0,
+        "NOT_VERIFIABLE": 0
+    },
+    "packages": [
+        {
+            "package": "cvss",
+            "declared_version": "3.6",
+            "version_source": "SBOM declaration",
+            "declared_version_compatibility": {
+                "status": "COMPATIBLE",
+                "reason": "Candidate satisfies all applicable direct requirement constraints.",
+                "conflicting_requirements": []
+            },
+            "declared_requirements": [
+                "cvss==3.6"
+            ],
+            "requirement_conflict": false,
+            "requirement_analysis": "Requirements are consistent.",
+            "remediation_candidate_count": 0,
+            "remediation_candidates": []
+        },
+        {
+            "package": "flask",
+            "declared_version": "3.1.3",
+            "version_source": "SBOM declaration",
+            "declared_version_compatibility": {
+                "status": "COMPATIBLE",
+                "reason": "Candidate satisfies all applicable direct requirement constraints.",
+                "conflicting_requirements": []
+            },
+            "declared_requirements": [
+                "Flask==3.1.3"
+            ],
+            "requirement_conflict": false,
+            "requirement_analysis": "Requirements are consistent.",
+            "remediation_candidate_count": 0,
+            "remediation_candidates": []
+        },
+        {
+            "package": "packaging",
+            "declared_version": "26.3",
+            "version_source": "SBOM declaration",
+            "declared_version_compatibility": {
+                "status": "COMPATIBLE",
+                "reason": "Candidate satisfies all applicable direct requirement constraints.",
+                "conflicting_requirements": []
+            },
+            "declared_requirements": [
+                "packaging==26.3"
+            ],
+            "requirement_conflict": false,
+            "requirement_analysis": "Requirements are consistent.",
+            "remediation_candidate_count": 0,
+            "remediation_candidates": []
+        }
+    ]
+}
